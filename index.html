@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Цифровой паспорт археологических артефактов</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка сайта -->
+        <header>
+            <div class="header-top">
+                <h1><i class="fas fa-map-marked-alt"></i> <span id="site-title" data-key="siteTitle">Цифровой паспорт археологических артефактов</span></h1>
+                <div class="header-controls">
+                    <div class="language-switcher">
+                        <button class="lang-btn active" data-lang="ru">
+                            <i class="fas fa-flag"></i> <span data-key="langRu">RUS</span>
+                        </button>
+                        <button class="lang-btn" data-lang="kz">
+                            <i class="fas fa-flag"></i> <span data-key="langKz">KAZ</span>
+                        </button>
+                        <button class="lang-btn" data-lang="en">
+                            <i class="fas fa-flag-usa"></i> <span data-key="langEn">ENG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <p class="subtitle" id="site-subtitle" data-key="siteSubtitle">Система документирования находок, обнаруженных роботом-археологом</p>
+            
+            <!-- Навигационные кнопки -->
+            <div class="nav-tabs">
+                <button class="nav-btn active" data-page="excavation-map">
+                    <i class="fas fa-th"></i>
+                    <span class="nav-text" data-key="navMap">Карта раскопок</span>
+                </button>
+                <button class="nav-btn" data-page="add-artifact-form">
+                    <i class="fas fa-plus-circle"></i>
+                    <span class="nav-text" data-key="navAdd">Добавить артефакт</span>
+                </button>
+                <button class="nav-btn" data-page="artifacts-container">
+                    <i class="fas fa-box-open"></i>
+                    <span class="nav-text" data-key="navCatalog">Каталог артефактов</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Страница карты раскопок -->
+        <div class="page-content active" id="excavation-map-page">
+            <section class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-th"></i> <span class="lang-text" data-key="mapTitle">Карта раскопок (6x6)</span></h2>
+                    <div class="map-controls">
+                        <button id="reset-highlights" class="btn btn-pink-outline">
+                            <i class="fas fa-broom"></i> <span data-key="resetHighlights">Сбросить подсветку</span>
+                        </button>
+                        <button id="clear-map" class="btn btn-pink-outline">
+                            <i class="fas fa-trash-alt"></i> <span data-key="clearMap">Очистить карту</span>
+                        </button>
+                    </div>
+                </div>
+                <p class="section-description lang-text" data-key="mapDescription">
+                    Нажмите на клетку, чтобы привязать артефакт к координатам. Артефакты можно добавлять и без координат.
+                </p>
+                <div class="map-container">
+                    <!-- Номера столбцов сверху -->
+                    <div class="coordinates-row">
+                        <div class="coordinate-cell"></div>
+                        <div class="coordinate-cell column-number">1</div>
+                        <div class="coordinate-cell column-number">2</div>
+                        <div class="coordinate-cell column-number">3</div>
+                        <div class="coordinate-cell column-number">4</div>
+                        <div class="coordinate-cell column-number">5</div>
+                        <div class="coordinate-cell column-number">6</div>
+                    </div>
+                    <div class="map-grid" id="map-grid">
+                        <!-- Карта будет создана динамически с помощью JavaScript -->
+                    </div>
+                </div>
+                <div class="map-stats">
+                    <p>
+                        <span class="lang-text" data-key="foundArtifacts">Найдено артефактов:</span> 
+                        <span id="artifact-count">0</span> 
+                        (<span class="lang-text" data-key="withCoordinates">с координатами:</span> 
+                        <span id="artifacts-with-coords">0</span>)
+                    </p>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color empty"></div>
+                            <span class="lang-text" data-key="emptyCell">Пустая клетка</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color highlighted"></div>
+                            <span class="lang-text" data-key="newArtifact">Новый артефакт</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color artifact"></div>
+                            <span class="lang-text" data-key="artifactFound">Артефакт найден</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color selected"></div>
+                            <span class="lang-text" data-key="selected">Выбрано</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Страница добавления артефакта -->
+        <div class="page-content" id="add-artifact-form-page">
+            <section class="content-section">
+                <h2><i class="fas fa-plus-circle"></i> <span class="lang-text" data-key="addArtifactTitle">Добавить новый артефакт</span></h2>
+                <p class="section-description lang-text" data-key="addArtifactDescription">
+                    Заполните форму для создания цифрового паспорта артефакта. Координаты - необязательное поле.
+                </p>
+                
+                <form id="artifact-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="artifact-photo">
+                                <i class="fas fa-camera"></i> 
+                                <span class="lang-text" data-key="artifactPhoto">Фото артефакта</span>
+                            </label>
+                            <div class="file-upload">
+                                <div class="photo-upload-area" id="photo-upload-area">
+                                    <div class="upload-prompt">
+                                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                                        <span class="lang-text" data-key="uploadPhoto">Перетащите или выберите фото</span>
+                                        <small class="hint lang-text" data-key="bluetoothHint">Поддержка Bluetooth (имитация)</small>
+                                    </div>
+                                    <input type="file" id="artifact-photo" accept="image/*">
+                                    <div class="photo-preview" id="photo-preview"></div>
+                                </div>
+                                <div class="photo-actions">
+                                    <button type="button" id="bluetooth-simulate" class="btn btn-pink btn-small">
+                                        <i class="fas fa-bluetooth"></i> <span data-key="simulateBluetooth">Имитация Bluetooth</span>
+                                    </button>
+                                    <button type="button" id="clear-photo" class="btn btn-pink-outline btn-small">
+                                        <i class="fas fa-times"></i> <span data-key="clearPhoto">Удалить фото</span>
+                                    </button>
+                                </div>
+                                <small class="file-hint lang-text" data-key="fileHint">
+                                    Максимальный размер: 5MB. Поддерживаемые форматы: JPG, PNG, WebP
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="artifact-name">
+                                <i class="fas fa-heading"></i> 
+                                <span class="lang-text" data-key="artifactName">Название артефакта</span>
+                            </label>
+                            <input type="text" id="artifact-name" placeholder="Например: Акбэурская пещера, Бронзовый наконечник" required data-key="artifactNamePlaceholder">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="artifact-type">
+                                <i class="fas fa-tag"></i> 
+                                <span class="lang-text" data-key="artifactType">Тип артефакта</span>
+                            </label>
+                            <select id="artifact-type" required>
+                                <option value="" data-key="selectType">Выберите тип</option>
+                                <option value="Бытовой предмет" data-key="typeHousehold">Бытовой предмет</option>
+                                <option value="Оружие" data-key="typeWeapon">Оружие</option>
+                                <option value="Керамика" data-key="typeCeramic">Керамика</option>
+                                <option value="Металл" data-key="typeMetal">Металл</option>
+                                <option value="Украшение" data-key="typeJewelry">Украшение</option>
+                                <option value="Орудие" data-key="typeTool">Орудие</option>
+                                <option value="Пещера" data-key="typeCave">Пещера</option>
+                                <option value="Наскальный рисунок" data-key="typeDrawing">Наскальный рисунок</option>
+                                <option value="Архитектурный памятник" data-key="typeArchitecture">Архитектурный памятник</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="artifact-epoch">
+                                <i class="fas fa-history"></i> 
+                                <span class="lang-text" data-key="artifactEpoch">Эпоха / культура</span>
+                            </label>
+                            <select id="artifact-epoch" required>
+                                <option value="" data-key="selectEpoch">Выберите эпоху</option>
+                                <option value="Неолит – бронзовый век" data-key="epochNeolithicBronze">Неолит – бронзовый век</option>
+                                <option value="Сакская культура" data-key="epochSaka">Сакская культура</option>
+                                <option value="Сарматская культура" data-key="epochSarmatian">Сарматская культура</option>
+                                <option value="Золотая Орда" data-key="epochGoldenHorde">Золотая Орда</option>
+                                <option value="Неолит" data-key="epochNeolithic">Неолит</option>
+                                <option value="Бронзовый век" data-key="epochBronzeAge">Бронзовый век</option>
+                                <option value="Ранний железный век" data-key="epochIronAge">Ранний железный век</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="artifact-region">
+                                <i class="fas fa-globe"></i> 
+                                <span class="lang-text" data-key="artifactRegion">Регион</span>
+                            </label>
+                            <select id="artifact-region" required>
+                                <option value="" data-key="selectRegion">Выберите регион</option>
+                                <option value="Восточно-Казахстанская область" data-key="regionEastKazakhstan">Восточно-Казахстанская область</option>
+                                <option value="Жамбылская область" data-key="regionZhambyl">Жамбылская область</option>
+                                <option value="Западно-Казахстанская область" data-key="regionWestKazakhstan">Западно-Казахстанская область</option>
+                                <option value="Туркестанская область" data-key="regionTurkestan">Туркестанская область</option>
+                                <option value="Алматинская область" data-key="regionAlmaty">Алматинская область</option>
+                                <option value="Карагандинская область" data-key="regionKaraganda">Карагандинская область</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="artifact-coordinates">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <span class="lang-text" data-key="artifactCoordinates">Координаты (необязательно)</span>
+                            </label>
+                            <div class="coordinates-display">
+                                <div class="selected-coordinates" id="selected-coordinates">
+                                    <span class="no-coordinates lang-text" data-key="notSelected">Не выбрано</span>
+                                </div>
+                                <input type="hidden" id="artifact-coordinates">
+                                <small class="hint lang-text" data-key="coordinatesHint">
+                                    Перейдите на страницу карты, чтобы выбрать координаты
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="artifact-material">
+                                <i class="fas fa-gem"></i> 
+                                <span class="lang-text" data-key="artifactMaterial">Материал</span>
+                            </label>
+                            <select id="artifact-material" required>
+                                <option value="" data-key="selectMaterial">Выберите материал</option>
+                                <option value="Камень" data-key="materialStone">Камень</option>
+                                <option value="Бронза" data-key="materialBronze">Бронза</option>
+                                <option value="Глина" data-key="materialClay">Глина</option>
+                                <option value="Золото" data-key="materialGold">Золото</option>
+                                <option value="Кремень" data-key="materialFlint">Кремень</option>
+                                <option value="Железо" data-key="materialIron">Железо</option>
+                                <option value="Дерево" data-key="materialWood">Дерево</option>
+                                <option value="Кость" data-key="materialBone">Кость</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="artifact-size">
+                                <i class="fas fa-ruler-combined"></i> 
+                                <span class="lang-text" data-key="artifactSize">Размеры</span>
+                            </label>
+                            <input type="text" id="artifact-size" placeholder="Например: 5x2 см, 15x10 см, Пещера: 6–7 м" required data-key="artifactSizePlaceholder">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="artifact-note">
+                            <i class="fas fa-sticky-note"></i> 
+                            <span class="lang-text" data-key="artifactNote">Заметка / интересный факт</span>
+                        </label>
+                        <textarea id="artifact-note" rows="4" 
+                            placeholder="Дополнительная информация об артефакте, интересные факты, история находки" 
+                            required data-key="artifactNotePlaceholder"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-pink">
+                            <i class="fas fa-save"></i> 
+                            <span class="lang-text" data-key="saveArtifact">Сохранить артефакт</span>
+                        </button>
+                        <button type="button" id="simulate-robot" class="btn btn-pink-outline">
+                            <i class="fas fa-robot"></i> 
+                            <span class="lang-text" data-key="simulateRobot">Симуляция данных с робота</span>
+                        </button>
+                        <button type="reset" class="btn btn-pink-outline" id="reset-form">
+                            <i class="fas fa-eraser"></i> 
+                            <span class="lang-text" data-key="clearForm">Очистить форму</span>
+                        </button>
+                        <button type="button" id="test-add-btn" class="btn btn-pink-light">
+                            <i class="fas fa-vial"></i> 
+                            <span class="lang-text" data-key="testFunction">Тест функции addArtifact()</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Страница каталога артефактов -->
+        <div class="page-content" id="artifacts-container-page">
+            <section class="content-section">
+                <h2><i class="fas fa-box-open"></i> <span class="lang-text" data-key="catalogTitle">Каталог артефактов</span></h2>
+                <p class="section-description lang-text" data-key="catalogDescription">
+                    Все найденные артефакты с полной информацией
+                </p>
+                
+                <!-- Фильтры и поиск -->
+                <div id="filters-search">
+                    <div class="filter-container">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-input" placeholder="Поиск по названию, эпохе, региону, заметкам..." data-key="searchPlaceholder">
+                        </div>
+                        
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="filter-type">
+                                    <i class="fas fa-tag"></i> 
+                                    <span class="lang-text" data-key="filterType">Тип артефакта</span>
+                                </label>
+                                <select id="filter-type">
+                                    <option value="" class="lang-text" data-key="allTypes">Все типы</option>
+                                    <!-- Опции будут добавлены динамически -->
+                                </select>
+                            </div>
+                            
+                            <div class="filter-group">
+                                <label for="filter-epoch">
+                                    <i class="fas fa-history"></i> 
+                                    <span class="lang-text" data-key="filterEpoch">Эпоха / культура</span>
+                                </label>
+                                <select id="filter-epoch">
+                                    <option value="" class="lang-text" data-key="allEpochs">Все эпохи</option>
+                                    <!-- Опции будут добавлены динамически -->
+                                </select>
+                            </div>
+                            
+                            <div class="filter-group">
+                                <label for="filter-region">
+                                    <i class="fas fa-globe"></i> 
+                                    <span class="lang-text" data-key="filterRegion">Регион</span>
+                                </label>
+                                <select id="filter-region">
+                                    <option value="" class="lang-text" data-key="allRegions">Все регионы</option>
+                                    <!-- Опции будут добавлены динамически -->
+                                </select>
+                            </div>
+                            
+                            <div class="filter-group">
+                                <label for="filter-material">
+                                    <i class="fas fa-gem"></i> 
+                                    <span class="lang-text" data-key="filterMaterial">Материал</span>
+                                </label>
+                                <select id="filter-material">
+                                    <option value="" class="lang-text" data-key="allMaterials">Все материалы</option>
+                                    <!-- Опции будут добавлены динамически -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Карточки артефактов -->
+                <div id="artifacts-list" class="artifacts-list">
+                    <!-- Карточки артефактов будут созданы динамически -->
+                    <div class="empty-state" id="empty-state">
+                        <i class="fas fa-box-open fa-3x"></i>
+                        <h3 class="lang-text" data-key="noArtifactsTitle">Артефакты не найдены</h3>
+                        <p class="lang-text" data-key="noArtifactsDescription">Добавьте первый артефакт с помощью формы выше</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Модальное окно для просмотра артефакта -->
+        <div id="artifact-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="lang-text" data-key="viewArtifactTitle">Просмотр артефакта</h2>
+                    <button id="close-modal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- Содержимое модального окна будет добавлено динамически -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно для полноразмерного фото -->
+        <div id="photo-modal" class="modal photo-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="lang-text" data-key="photoModalTitle">Фото артефакта</h2>
+                    <button id="close-photo-modal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="full-photo-container" id="full-photo-container">
+                        <!-- Полноразмерное фото будет добавлено динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3><span id="footer-title" data-key="footerTitle">Цифровой паспорт археологических артефактов</span></h3>
+                    <p class="lang-text" data-key="footerDescription">Система для документирования находок, обнаруженных роботом на макете раскопок</p>
+                </div>
+                <div class="footer-stats">
+                    <p>
+                        <span class="lang-text" data-key="totalArtifacts">Всего артефактов:</span> 
+                        <span id="total-artifacts">0</span>
+                    </p>
+                    <p>
+                        <span class="lang-text" data-key="withCoordinatesFooter">С координатами:</span> 
+                        <span id="artifacts-with-coordinates">0</span>
+                    </p>
+                    <p>
+                        <span class="lang-text" data-key="filledCells">Заполнено клеток:</span> 
+                        <span id="filled-cells">0</span>/36
+                    </p>
+                    <div class="data-controls">
+                        <button id="export-btn" class="btn btn-pink-outline">
+                            <i class="fas fa-download"></i> 
+                            <span class="lang-text" data-key="exportData">Экспорт данных</span>
+                        </button>
+                        <label for="import-input" class="btn btn-pink-outline">
+                            <i class="fas fa-upload"></i> 
+                            <span class="lang-text" data-key="importData">Импорт данных</span>
+                        </label>
+                        <input type="file" id="import-input" accept=".json" style="display: none;">
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 Проект "Робот-археолог". <span class="lang-text" data-key="footerNote">Для демонстрационных целей.</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Загрузка скриптов -->
+    <script src="script.js"></script>
+</body>
+</html>
